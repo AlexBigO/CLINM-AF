@@ -1,0 +1,12 @@
+data:
+  file: $CLINMAF/Analysis/CNAO_0523/Run28/ProcessedData.root
+  tree: tree
+  branch: fEdepTot
+  n_species: 6 # number of diferent elements; (Z,A) couples
+  particle_names: ["proton", "alpha", "Li7", "Be9", "B11", "C12"] # ParticleName for each fragment
+
+sim:  # PhaseSpace actor output (.root file)
+  file: $CLINMAF/Simulation/Gate/OperationBraggusPikus/Sim/output_sim_primary_QGSP_INCLXX_HP_config_1/phsp.root
+
+output:
+  file: cfg_source_from_fragments_Run28_CNAO_0523.yml

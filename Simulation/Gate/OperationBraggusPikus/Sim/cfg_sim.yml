@@ -1,0 +1,34 @@
+config_id: 1 # id of the config file
+
+sim:
+  info:
+    visu:
+      activate: False
+      type: vrml
+    nthreads: 4
+  beam: # only for primary simulation
+    n_source: 10000
+    e_beam: 398.8 # MeV/u
+  secondary: # only for secondary simulation
+    ntot: 1000 # total number of fragments generated
+    cfg_source: cfg_source_from_fragments_Run28_CNAO_0523.yml
+    Z_values: [1, 2, 3, 4, 5, 6]
+    A_values: [1, 4, 7, 9, 11, 12]
+    alpha_correction: 1 # parameter to tune alpha weight; possible values: 1, 2, 3
+
+waterbox:
+  size: # in mm
+    x: 60
+    y: 60
+    z: 100
+
+n_dosimeters: # number of dosimeters
+  for_profile: # along z (x and y are set to 1)
+    z: 200
+  for_3d_map:
+    x: 120
+    y: 120
+    z: 200
+
+physics_list: "QGSP_INCLXX_HP"  # "QGSP_BIC_HP"
+

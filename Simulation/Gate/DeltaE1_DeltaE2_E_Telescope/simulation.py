@@ -37,9 +37,7 @@ try:
     sys.path.append("../../../Utils/")
     from logger import Logger
 except ModuleNotFoundError:
-    print(
-        "Module 'logger' is not in the '../../../Utils/' directory. Add it to run this script."
-    )
+    print("Module 'logger' is not in the '../../../Utils/' directory. Add it to run this script.")
 
 # units
 MM = gate.g4_units.mm
@@ -166,10 +164,12 @@ def set_source(
     if z == 1:
         source.energy.mono = energy_source * MEV
     else:
-        source.energy.mono = (
-            energy_source * MEV
-        ) * source.ion.A  # in MeV, not in MeV/u !
+        source.energy.mono = (energy_source * MEV) * source.ion.A  # in MeV, not in MeV/u !
     source.energy.sigma_gauss = cfg_source["energy_spectrum"]["sigma"] * MEV
+    source.position.type = "disc"
+    source.position.radius = 0  # forces the base shape down to a single point
+    source.position.sigma_x = 2.9 * MM  # values taken from FOOT beam monitor (order of magnitude)
+    source.position.sigma_y = 3.5 * MM  # values taken from FOOT beam monitor (order of magnitude)
     source.position.center = [0, 0, 0]
     source.position.translation = [0, 0, -dist_source_target]
     source.direction.type = "momentum"
@@ -203,7 +203,8 @@ def set_actors(sim: gate.Simulation, name_ofile: str):
         "GlobalTime",
         "ParticleName",
         "PDGCode",
-        "ParentID"
+        "ParentID",
+        # "ParentParticleName", # TODO see if it works for Digitizer
     ]
 
     digi_adder_policy: str = "EnergyWeightedCentroidPosition"
@@ -302,9 +303,7 @@ def main(name_config_file: str, id_file: str, debug: bool) -> None:
     dir_output: str = config["output"]["dir"]
     name_ofile = f"{campaign}_Run{run}_{config_source['particle']}_wo_target_MC"
     if has_target:
-        name_ofile = (
-            f"{campaign}_Run{run}_{config_source['particle']}_on_{material_target}_MC"
-        )
+        name_ofile = f"{campaign}_Run{run}_{config_source['particle']}_on_{material_target}_MC"
 
     # add possibility to add ID to a file (to run several jobs in parallel)
     if id_file != "00":
@@ -601,8 +600,6 @@ if __name__ == "__main__":
     DEBUG: bool = False
     parser = ArgumentParser(description="Arguments")
     parser.add_argument("name_config_file", metavar="text", default="config.yaml")
-    parser.add_argument(
-        "--id_file", "-id", type=str, default="00", help="ID of output file"
-    )
+    parser.add_argument("--id_file", "-id", type=str, default="00", help="ID of output file")
     args = parser.parse_args()
     main(args.name_config_file, args.id_file, DEBUG)

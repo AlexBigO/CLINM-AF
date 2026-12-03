@@ -7,6 +7,7 @@ author: Alexandre BIGOT, alexandre.bigot@iphc.cnrs.fr
 """
 
 import sys
+from clinmaf_fstream_utils import read_path, mkdir
 
 try:
     import numpy as np
@@ -34,7 +35,6 @@ except ModuleNotFoundError:
     print("Module 'opengate' is not installed. Please install it to run this script.")
 
 try:
-    sys.path.append("../../../Utils/")
     from logger import Logger
 except ModuleNotFoundError:
     print("Module 'logger' is not in the '../../../Utils/' directory. Add it to run this script.")
@@ -301,7 +301,8 @@ def main(name_config_file: str, id_file: str, debug: bool) -> None:
     campaign: str = config["campaign"]
     run = config["run"]
     # output
-    dir_output: str = config["output"]["dir"]
+    dir_output: str = read_path(config["output"]["dir"])
+    mkdir(dir_output, parents=True, force=True)
     name_ofile = f"{campaign}_Run{run}_{config_source['particle']}_wo_target_MC_{physics_list}"
     if has_target:
         name_ofile = (

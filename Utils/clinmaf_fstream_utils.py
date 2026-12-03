@@ -10,7 +10,7 @@ from pathlib import Path
 from logger import Logger as LOG
 
 
-def read_path(path: str) -> str:
+def read_path(path: str | list[str]) -> str | list[str]:
     """
     Helper function to read file path if shell variable is in it
 
@@ -36,3 +36,15 @@ def read_path(path: str) -> str:
         abs_path = Path(expanded_str).resolve()
         return str(abs_path)
     return path
+
+
+def mkdir(name_dir: str, parents=True, force=True) -> None:
+    """
+    Helper method to create a directory
+
+    Args:
+        name_dir (str): Path of the directory
+        parents (bool, optional): Equivalent of -p option of mkdir. Defaults to True.
+        force (bool, optional): Ignores FileExistsError. Defaults to True.
+    """
+    Path(name_dir).mkdir(parents=parents, exist_ok=force)

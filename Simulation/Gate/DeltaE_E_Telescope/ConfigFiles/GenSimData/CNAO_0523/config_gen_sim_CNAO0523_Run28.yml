@@ -3,15 +3,15 @@ visu:
   type: qt
 
 multithreading:
-  nthreads: 4  # MT activated if not null
+  nthreads: 6  # MT activated if not null
 
 physics_list: QGSP_INCLXX_HP
 
 source:
   particle: carbon  # possibilities: proton, helium, lithium, bore, carbon
   energy_spectrum:  # type "gauss"
-    mean: 400 # in MeV/u
-    sigma: 0.1 # in MeV
+    mean: 398.24 # in MeV/u
+    sigma: 1 # in MeV
   n: 1000
 
 target:
@@ -20,16 +20,16 @@ target:
   size: [6, 6, 23] # in cm
 
 distances:  # these are edge-to-edge distances!
-  source_target: 10  # in cm
-  target_plastic: 20  # in cm
+  source_target: 78.5  # in cm
+  target_plastic: 54.4  # in cm
   source_plastic: null # in cm; null if there is a target
-  plastic_cebr: 5. # in cm
+  plastic_cebr: 6.0 # in cm
 
 telescope:
-  angle: 0 #6.4  # in degrees; possibilities: any float, null for angle of 0°
+  angle: null #6.4  # in degrees; possibilities: any float, null for angle of 0°
 
 campaign: CNAO0523
 run: 28
 
 output:
-  dir: ./Test/CNAO_0523
+  dir: $CLINM/Simulation/SimResultsRaw/CNAO_0523

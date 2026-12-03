@@ -7,6 +7,7 @@ author: Alexandre BIGOT, alexandre.bigot@iphc.cnrs.fr
 """
 
 import sys
+from clinmaf_fstream_utils import read_path, mkdir
 
 try:
     import numpy as np
@@ -34,12 +35,9 @@ except ModuleNotFoundError:
     print("Module 'opengate' is not installed. Please install it to run this script.")
 
 try:
-    sys.path.append("../../../Utils/")
     from logger import Logger
 except ModuleNotFoundError:
-    print(
-        "Module 'logger' is not in the '../../../Utils/' directory. Add it to run this script."
-    )
+    print("Module 'logger' is not found. Add it to run this script.")
 
 # units
 MM = gate.g4_units.mm
@@ -166,10 +164,12 @@ def set_source(
     if z == 1:
         source.energy.mono = energy_source * MEV
     else:
-        source.energy.mono = (
-            energy_source * MEV
-        ) * source.ion.A  # in MeV, not in MeV/u !
+        source.energy.mono = (energy_source * MEV) * source.ion.A  # in MeV, not in MeV/u !
     source.energy.sigma_gauss = cfg_source["energy_spectrum"]["sigma"] * MEV
+    source.position.type = "disc"
+    source.position.radius = 0  # forces the base shape down to a single point
+    source.position.sigma_x = 2.9 * MM  # values taken from FOOT beam monitor (order of magnitude)
+    source.position.sigma_y = 3.5 * MM  # values taken from FOOT beam monitor (order of magnitude)
     source.position.center = [0, 0, 0]
     source.position.translation = [0, 0, -dist_source_target]
     source.direction.type = "momentum"
@@ -203,6 +203,8 @@ def set_actors(sim: gate.Simulation, name_ofile: str):
         "GlobalTime",
         "ParticleName",
         "PDGCode",
+        "ParentID",
+        # "ParentParticleName", # TODO see if it works for Digitizer
     ]
 
     digi_adder_policy: str = "EnergyWeightedCentroidPosition"
@@ -244,7 +246,7 @@ def set_actors(sim: gate.Simulation, name_ofile: str):
 
 
 # pylint:disable=too-many-locals,too-many-statements, too-many-branches
-def main(name_config_file: str, debug: bool) -> None:
+def main(name_config_file: str, id_file: str, debug: bool) -> None:
     """
     Main function
 
@@ -252,6 +254,9 @@ def main(name_config_file: str, debug: bool) -> None:
     ------------------------------------------------
     - name_config_file: str
         Name of the YAML config file
+
+    - id_file: str
+        ID of output file (if parallel computing)
 
     - debug: bool
         Switch for debugging
@@ -284,6 +289,7 @@ def main(name_config_file: str, debug: bool) -> None:
     dist_target_pl1: float | None = None
     if has_target:
         dist_source_target = config["distances"]["source_target"] * CM
+        dist_source_target += size_target[IDZ]
         dist_target_pl1 = config["distances"]["target_plastic1"] * CM
     dist_pl1_pl2: float = config["distances"]["plastic1_plastic2"] * CM
     dist_pl2_cebr: float = config["distances"]["plastic2_cebr"] * CM
@@ -295,10 +301,17 @@ def main(name_config_file: str, debug: bool) -> None:
     campaign: str = config["campaign"]
     run = config["run"]
     # output
-    dir_output: str = config["output"]["dir"]
-    name_ofile = f"{campaign}_Run{run}_{config_source['particle']}_wo_target_MC.root"
+    dir_output: str = read_path(config["output"]["dir"])
+    mkdir(dir_output, parents=True, force=True)
+    name_ofile = f"{campaign}_Run{run}_{config_source['particle']}_wo_target_MC"
     if has_target:
-        name_ofile = f"{campaign}_Run{run}_{config_source['particle']}_on_{material_target}_MC.root"
+        name_ofile = f"{campaign}_Run{run}_{config_source['particle']}_on_{material_target}_MC"
+
+    # add possibility to add ID to a file (to run several jobs in parallel)
+    if id_file != "00":
+        name_ofile += f"_{id_file}"
+
+    name_ofile += ".root"
 
     # create simulation object
     sim: gate.Simulation = gate.Simulation()
@@ -359,8 +372,8 @@ def main(name_config_file: str, debug: bool) -> None:
             "BlackTapeBeforePl2": [6 * CM, 6 * CM, 0.2 * MM],
             "Plastic2": [6 * CM, 6 * CM, 4 * MM],
             "BlackTapeAfterPl2": [6 * CM, 6 * CM, 0.2 * MM],
-            "WindowCebr": [0, 51 * MM, 53.8 * MM],  # Dmin, Dmax, H for Tubs
-            "ReflCebr": [0, 50.8 * MM, 53 * MM],  # Dmin, Dmax, H for Tubs
+            "WindowCebr": [0, 51 * MM, 52.4 * MM],  # Dmin, Dmax, H for Tubs
+            "ReflCebr": [0, 50.8 * MM, 52 * MM],  # Dmin, Dmax, H for Tubs
             "Cebr": [0, 50.6 * MM, 51 * MM],  # Dmin, Dmax, H for Tubs
         }
     )
@@ -401,7 +414,7 @@ def main(name_config_file: str, debug: bool) -> None:
     if has_target:
         positions.update(
             {
-                "Target": [0, 0, 0.5 * sizes["Target"][IDZ]],
+                "Target": [0, 0, -sizes["Target"][IDZ]],
                 "BlackTapeBeforePl1": [0, 0, dist_target_pl1],  # in Target frame
             }
         )
@@ -548,7 +561,7 @@ def main(name_config_file: str, debug: bool) -> None:
             vols[key] = sim.add_volume("TubsVolume", name=name)
             vols[key].rmin = size[IDX] / 2.0
             vols[key].rmax = size[IDY] / 2.0
-            vols[key].dz = size[2] / 2.0
+            vols[key].dz = size[IDZ] / 2.0
             vols[key].sphi = 0
             vols[key].dphi = 360 * DEG
 
@@ -589,5 +602,6 @@ if __name__ == "__main__":
     DEBUG: bool = False
     parser = ArgumentParser(description="Arguments")
     parser.add_argument("name_config_file", metavar="text", default="config.yaml")
+    parser.add_argument("--id_file", "-id", type=str, default="00", help="ID of output file")
     args = parser.parse_args()
-    main(args.name_config_file, DEBUG)
+    main(args.name_config_file, args.id_file, DEBUG)

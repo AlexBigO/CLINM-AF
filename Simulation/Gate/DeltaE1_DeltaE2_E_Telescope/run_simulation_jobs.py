@@ -8,6 +8,7 @@ author: Alexandre BIGOT, alexandre.bigot@iphc.cnrs.fr
 
 from os import system, chmod, stat as os_stat
 from stat import S_IXUSR
+from clinmaf_fstream_utils import read_path, mkdir
 
 try:
     from argparse import ArgumentParser
@@ -60,14 +61,15 @@ def main(name_config_file: str, njobs: int, id_start_job: int = 1, debug: bool =
     campaign: str = config["campaign"]
     run = config["run"]
     # for log file
-    dir_output: str = config["output"]["dir"]
+    dir_output: str = read_path(config["output"]["dir"])
+    mkdir(dir_output, parents=True, force=True)
     prefix_log_file: str = dir_output + "/"
     if has_target:
-        prefix_log_file += f"log_{campaign}_Run{run}_{config_source['particle']}_on_{material_target}_MC_"
-    else:
         prefix_log_file += (
-            f"log_{campaign}_Run{run}_{config_source['particle']}_wo_target_MC_"
+            f"log_{campaign}_Run{run}_{config_source['particle']}_on_{material_target}_MC_"
         )
+    else:
+        prefix_log_file += f"log_{campaign}_Run{run}_{config_source['particle']}_wo_target_MC_"
 
     executor: str = "python3"
     name_simulation_script: str = "simulation.py"
@@ -75,7 +77,7 @@ def main(name_config_file: str, njobs: int, id_start_job: int = 1, debug: bool =
     # get lists of job IDs and log files
     id_jobs = []
     name_log_files = []
-    for ijob in range(id_start_job, id_start_job + njobs + 1):
+    for ijob in range(id_start_job, id_start_job + njobs):
         if ijob >= 10:
             id_job = f"{ijob}"
         else:
@@ -108,9 +110,7 @@ def main(name_config_file: str, njobs: int, id_start_job: int = 1, debug: bool =
         )
 
     # create shell script file
-    name_shell_script: str = (
-        f"run_jobs_{campaign}_Run{run}_{config_source['particle']}.sh"
-    )
+    name_shell_script: str = f"run_jobs_{campaign}_Run{run}_{config_source['particle']}.sh"
     with open(name_shell_script, "w", encoding="utf-8") as f:
         f.write(cmd_bash)
     # make shell script executable
@@ -130,13 +130,7 @@ if __name__ == "__main__":
     DEBUG: bool = False
     parser = ArgumentParser(description="Arguments")
     parser.add_argument("name_config_file", metavar="text", default="config.yaml")
-    parser.add_argument(
-        "njobs", type=int, default=1, help="Number of jobs to run in parallel"
-    )
-    parser.add_argument(
-        "--id_start_job",
-        "-id",
-        type=int, default=1, help="ID of the starting job"
-    )
+    parser.add_argument("njobs", type=int, default=1, help="Number of jobs to run in parallel")
+    parser.add_argument("--id_start_job", "-id", type=int, default=1, help="ID of the starting job")
     args = parser.parse_args()
-    main(args.name_config_file, args.njobs, args.id_start, DEBUG)
+    main(args.name_config_file, args.njobs, args.id_start_job, DEBUG)

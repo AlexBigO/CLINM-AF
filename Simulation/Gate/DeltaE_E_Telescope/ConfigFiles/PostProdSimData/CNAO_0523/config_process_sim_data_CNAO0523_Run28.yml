@@ -1,15 +1,14 @@
 input:
   file: [
-    $CLINMAF/Simulation/Gate/DeltaE_E_Telescope/Test/CNAO_0523/CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_01.root,
-    $CLINMAF/Simulation/Gate/DeltaE_E_Telescope/Test/CNAO_0523/CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_02.root,
-    $CLINMAF/Simulation/Gate/DeltaE_E_Telescope/Test/CNAO_0523/CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_03.root,
-    $CLINMAF/Simulation/Gate/DeltaE_E_Telescope/Test/CNAO_0523/CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_04.root,
-    $CLINMAF/Simulation/Gate/DeltaE_E_Telescope/Test/CNAO_0523/CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_05.root
+    "$CLINM/Simulation/SimResultsRaw/CNAO_0523/CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_01.root",
+    $CLINM/Simulation/SimResultsRaw/CNAO_0523/CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_02.root,
+    $CLINM/Simulation/SimResultsRaw/CNAO_0523/CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_03.root,
+    $CLINM/Simulation/SimResultsRaw/CNAO_0523/CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_04.root,
+    $CLINM/Simulation/SimResultsRaw/CNAO_0523/CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_05.root
   ]
   tree:
     names: [
       HitsAdderPlastic,
-      # HitsAdderPlastic2,
       HitsAdderCebr
     ]
     branches: [
@@ -26,13 +25,14 @@ merge:
   thresholds: [0.5, 0.5]  # threshold values on TotalEnergyDeposit
 
 output:
-  file: [
-    $CLINMAF/Simulation/Gate/DeltaE_E_Telescope/Test/CNAO_0523/PostProd_CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_01.root,
-    $CLINMAF/Simulation/Gate/DeltaE_E_Telescope/Test/CNAO_0523/PostProd_CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_02.root,
-    $CLINMAF/Simulation/Gate/DeltaE_E_Telescope/Test/CNAO_0523/PostProd_CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_03.root,
-    $CLINMAF/Simulation/Gate/DeltaE_E_Telescope/Test/CNAO_0523/PostProd_CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_04.root,
-    $CLINMAF/Simulation/Gate/DeltaE_E_Telescope/Test/CNAO_0523/PostProd_CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_05.root
-  ]
+  dir: "$CLINM/Simulation/SimResultsPostProd/CNAO_0523"
+  # file: [
+  #   $CLINMAF/Simulation/Gate/DeltaE_E_Telescope/Test/CNAO_0523/PostProd_CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_01.root,
+  #   $CLINMAF/Simulation/Gate/DeltaE_E_Telescope/Test/CNAO_0523/PostProd_CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_02.root,
+  #   $CLINMAF/Simulation/Gate/DeltaE_E_Telescope/Test/CNAO_0523/PostProd_CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_03.root,
+  #   $CLINMAF/Simulation/Gate/DeltaE_E_Telescope/Test/CNAO_0523/PostProd_CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_04.root,
+  #   $CLINMAF/Simulation/Gate/DeltaE_E_Telescope/Test/CNAO_0523/PostProd_CNAO0523_Run28_carbon_on_RW3_MC_QGSP_INCLXX_HP_05.root
+  # ]
   tree:
     name: treeMC
   branch_of_interest: TotalEnergyDeposit

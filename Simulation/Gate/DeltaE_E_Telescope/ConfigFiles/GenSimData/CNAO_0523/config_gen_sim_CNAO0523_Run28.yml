@@ -28,7 +28,7 @@ distances:  # these are edge-to-edge distances!
 telescope:
   angle: null #6.4  # in degrees; possibilities: any float, null for angle of 0°
 
-campaign: CNAO0523
+campaign: CNAO_0523
 run: 28
 
 output:

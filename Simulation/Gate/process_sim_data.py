@@ -11,7 +11,7 @@ from subprocess import run as subprocess_run
 from stat import S_IXUSR
 from logger import Logger as LOG
 from clinmaf_data_handler import snapshot
-from clinmaf_fstream_utils import read_path
+from clinmaf_fstream_utils import read_path, mkdir
 
 try:
     from yaml import load, FullLoader
@@ -116,14 +116,16 @@ def process_sim_data(z: int, name_config_file: str, debug: bool) -> None:
     suffixes: list[str] = config["merge"]["suffixes"]
     thresholds: list[str] = config["merge"]["thresholds"]
     # handle output
-    name_ofiles = config["output"]["file"]
-    if not isinstance(name_ofiles, list):
-        name_ofiles = [name_ofiles]
-    name_ofiles = read_path(name_ofiles)  # handle shell variables in paths
+    dir_output: str = read_path(config["output"]["dir"])
+    mkdir(dir_output, parents=True, force=True)
+    name_ofiles = []
+    for name_infile in name_infiles:
+        name_ofiles.append(name_infile.replace(name_infile.rsplit("/", 1)[0], dir_output))
     # define name of the output file merged
     name_ofile_merged: str = name_ofiles[0].rsplit("_", 1)[0] + ".root"
     name_rm_shell_script: str = name_ofiles[0].rsplit("_", 1)[0] + "_rm_individual_files" + ".sh"
-    LOG(name_rm_shell_script, "DEBUG")
+    if debug:
+        LOG(name_rm_shell_script, "DEBUG")
     if z is None:
         with open(name_rm_shell_script, "w", encoding="utf-8") as f:
             f.write("#/bin/bash\n")
@@ -159,7 +161,7 @@ def process_sim_data(z: int, name_config_file: str, debug: bool) -> None:
                 dfs.pop(0)
                 dfs[0] = df_merged
         elif ndfs == 2:
-            df_merged = pd.merge(*dfs, on=refs_for_merge)
+            df_merged = pd.merge(dfs[0], dfs[1], on=refs_for_merge)
 
         if debug:
             print(df_merged)
@@ -167,6 +169,7 @@ def process_sim_data(z: int, name_config_file: str, debug: bool) -> None:
         # selection on Z
         if z is not None:
             # use first plastic as reference for PID
+            # FIXME it assumes that the 1st plastic is the first entry in suffixes
             df_merged = filter_by_Z(df_merged, Z_target=z, pdg_columns=[f"PDGCode{suffixes[0]}"])
 
         cols_to_keep = []

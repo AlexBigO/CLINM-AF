@@ -8,7 +8,7 @@ author: Alexandre BIGOT, alexandre.bigot@iphc.cnrs.fr
 
 from os import system, chmod, stat as os_stat
 from stat import S_IXUSR
-from pathlib import Path
+from clinmaf_fstream_utils import read_path, mkdir
 
 try:
     from argparse import ArgumentParser
@@ -61,9 +61,8 @@ def main(name_config_file: str, njobs: int, id_start_job: int = 1, debug: bool =
     campaign: str = config["campaign"]
     run = config["run"]
     # for log file
-    dir_output: str = config["output"]["dir"]
-    # create output directory if it does not exist yet
-    Path(dir_output).mkdir(parents=False, exist_ok=True)
+    dir_output: str = read_path(config["output"]["dir"])
+    mkdir(dir_output, parents=True, force=True)
     prefix_log_file: str = dir_output + "/"
     if has_target:
         prefix_log_file += (

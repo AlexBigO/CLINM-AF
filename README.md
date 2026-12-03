@@ -33,9 +33,32 @@ In your `~/.bashrc` or `~/.bash_profile` add
 
 ```
 export CLINMAF="<put the path to your local copy of this repo>"
+# use /work/desis/CLINM-AF if you are on sbgui11
 ```
 
 So you can directly run the command lines below and be sure that they are ran from the right directory.
+
+## Python path to Utils modules
+
+In order to be able to easily import CLINM-AF `Utils` modules in local scripts, a solution is to add the following line to your `~/.bashrc` or `~/.bash_profile`:
+```
+export PYTHONPATH="${PYTHONPATH}:${CLINMAF}/Utils"
+```
+
+*Note: this line is madatory for the scripts (that are importing Utils modules) to work on ui11!*
+
+## Create an alias for the data (input/output) repository
+
+*This section is especially useful to centralise output on sbgui11.*
+
+The input and output data should be stored outside of the CLINM-AF framework. For this purpose, we create a `CLINM` folder that shall contain the relevant data analysed and/or produced by CLINM-AF (especially the output). To do so, add the following line to your `~/.bashrc` or `~/.bash_profile`:
+```
+export CLINM="<put the path to your local repo>"
+# use /work/desis/CLINM if you are on sbgui11
+```
+
+*Note: in the scripts that can handle it, you can use the `$CLINM` shell variable value for file paths within the configuration file associated to the script.*
+
 
 # <font color="blue">**Choices**</font>
 

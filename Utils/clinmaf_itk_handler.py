@@ -45,8 +45,24 @@ class ItkImageHandler:
     def get_size(self) -> tuple[int]:
         return self.image.GetSize()
 
+    def get_dim_vol(self) -> list[float]:
+        """
+        Method to get the dimensions (x,y,z) of the sensitive volume in mm
+
+        Returns:
+            list[float]: _description_
+        """
+        return [spac * sze for (spac, sze) in zip(self.get_spacing(), self.get_size())]
+
     def get_origin(self) -> tuple[float]:
         return self.image.GetOrigin()
+
+    def get_range(self):
+        spacing = self.get_spacing()
+        ranges = []
+        for dim, s in zip(self.get_dim_vol(), spacing):
+            ranges.append(np.arange(s / 2.0, dim, s).tolist())
+        return ranges
 
     def get_array(self, swap_xz: bool = True) -> np.array:
         array = GetArrayFromImage(self.image)

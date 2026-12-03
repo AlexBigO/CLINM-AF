@@ -51,10 +51,16 @@ def get_df_from_rootfile(
     # retrieve information
     dfs: list[pd.DataFrame] = []
     with uproot.open(name_file) as file:
-        for name_tree, name_brches in zip(name_trees, name_branches):
-            tree = file[name_tree]
-            arrays = tree.arrays(name_brches, library="np")
-            dfs.append(pd.DataFrame(arrays))
+        if name_branches is not None:
+            for name_tree, name_brches in zip(name_trees, name_branches):
+                tree = file[name_tree]
+                arrays = tree.arrays(name_brches, library="np")
+                dfs.append(pd.DataFrame(arrays))
+        else:
+            for name_tree in name_trees:
+                tree = file[name_tree]
+                arrays = tree.arrays(name_branches, library="np")
+                dfs.append(pd.DataFrame(arrays))
     return dfs
 
 
